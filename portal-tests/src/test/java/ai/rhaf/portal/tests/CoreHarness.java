@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -94,6 +95,10 @@ final class CoreHarness implements AutoCloseable {
     }
 
     void startCore() throws IOException, InterruptedException {
+        startCore(Map.of());
+    }
+
+    void startCore(Map<String, String> environment) throws IOException, InterruptedException {
         if (core != null) {
             throw new IllegalStateException("Core is already started");
         }
@@ -116,8 +121,16 @@ final class CoreHarness implements AutoCloseable {
                 config.toString(),
                 "--shutdown-timeout-secs",
                 "1");
-        core = launch(command, "core-" + ++coreStarts + ".log", false);
+        core = launch(command, "core-" + ++coreStarts + ".log", false, environment);
         waitForReadiness(core, management("/api/v1/tools"));
+    }
+
+    void configureCore(String yaml) throws IOException {
+        Files.writeString(config, yaml);
+    }
+
+    String coreLog() throws IOException {
+        return Files.readString(core.log);
     }
 
     void restartCore() throws IOException, InterruptedException {
@@ -228,6 +241,12 @@ final class CoreHarness implements AutoCloseable {
     }
 
     private RunningProcess launch(ProcessBuilder command, String fileName, boolean fixture) throws IOException {
+        return launch(command, fileName, fixture, Map.of());
+    }
+
+    private RunningProcess launch(
+            ProcessBuilder command, String fileName, boolean fixture, Map<String, String> environment)
+            throws IOException {
         command.environment()
                 .keySet()
                 .removeIf(name -> name.startsWith("WANAKU_")
@@ -235,6 +254,7 @@ final class CoreHarness implements AutoCloseable {
                         || name.startsWith("QUARKUS_")
                         || name.startsWith("FIXTURE_")
                         || name.startsWith("RHAF_"));
+        command.environment().putAll(environment);
         Path log = evidence.resolve(fileName);
         Process process = command.directory(evidence.toFile())
                 .redirectErrorStream(true)
