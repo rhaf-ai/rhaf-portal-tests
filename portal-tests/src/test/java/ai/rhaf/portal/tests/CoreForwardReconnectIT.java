@@ -14,17 +14,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
-import static ai.rhaf.portal.tests.CoreHarness.json;
-
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Timeout(95)
 class CoreForwardReconnectIT {
@@ -48,13 +42,13 @@ class CoreForwardReconnectIT {
             target.assertQuiet(18);
 
             List<String> log = harness.coreLog().lines().toList();
-            assertEquals(
+            Assertions.assertEquals(
                     1,
                     log.stream()
                             .filter(line -> line.contains("rmcp::transport::worker") && line.contains("ERROR"))
                             .count(),
                     "Only startup discovery should emit a raw transport error");
-            assertTrue(
+            Assertions.assertTrue(
                     log.stream()
                             .anyMatch(line -> line.contains("DEBUG")
                                     && line.contains("forward discovery transport failed")
@@ -79,7 +73,7 @@ class CoreForwardReconnectIT {
             var replacement = registration(healthyTarget);
             var available = harness.request("PUT", harness.management(FORWARD), replacement)
                     .at("/data/available");
-            assertTrue(available.asBoolean());
+            Assertions.assertTrue(available.asBoolean());
         }
     }
 
@@ -113,7 +107,7 @@ class CoreForwardReconnectIT {
     }
 
     private static JsonNode registration(URI address) throws IOException {
-        return json(
+        return CoreHarness.json(
                 """
                 {"name":"reconnect-probe","namespaceBase":"reconnect","address":"%s"}
                 """
@@ -123,13 +117,13 @@ class CoreForwardReconnectIT {
     private static void assertUnavailable(CoreHarness harness) throws Exception {
         var available = harness.request("GET", harness.management("/api/v1/forwards/reconnect-probe"), null)
                 .at("/data/available");
-        assertTrue(available.isBoolean());
-        assertFalse(available.asBoolean());
+        Assertions.assertTrue(available.isBoolean());
+        Assertions.assertFalse(available.asBoolean());
     }
 
     private static void assertDelay(long previous, long next, int seconds) {
         long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(next - previous);
-        assertTrue(
+        Assertions.assertTrue(
                 elapsedMillis >= seconds * 1000L - 200,
                 () -> "Expected a retry delay of at least " + seconds + " seconds, got " + elapsedMillis + " ms");
     }
@@ -160,12 +154,12 @@ class CoreForwardReconnectIT {
 
         long nextAttempt() throws InterruptedException {
             Long attempt = attempts.poll(15, TimeUnit.SECONDS);
-            assertNotNull(attempt, "Core did not attempt forward discovery");
+            Assertions.assertNotNull(attempt, "Core did not attempt forward discovery");
             return attempt;
         }
 
         void assertQuiet(int seconds) throws InterruptedException {
-            assertNull(attempts.poll(seconds, TimeUnit.SECONDS), "Core retried forward discovery");
+            Assertions.assertNull(attempts.poll(seconds, TimeUnit.SECONDS), "Core retried forward discovery");
         }
 
         private void reject(HttpExchange exchange) throws IOException {
