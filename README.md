@@ -28,6 +28,8 @@ mvn verify -Pcore-integration -Dcore.binary=/absolute/path/to/rhaf-portal-core
 ```
 
 The profile runs the `*IT.java` tests and requires an executable Core binary.
+To check the exact Wanaku revision reported by Core, add
+`-Dcore.expectedWanakuRevision=<full-commit-sha>`.
 Each scenario starts Core and the fixture on loopback with fresh data. Maven
 writes test results to `portal-tests/target/failsafe-reports/` and retains
 process logs and fixture observations in `portal-tests/target/core-integration/`.
@@ -63,6 +65,8 @@ integration profile. Set `core_ref` to a branch, tag, or commit. The
 `core_repo` input defaults to `rhaf-ai/rhaf-portal-core`. To test a pull
 request from a public fork, set `core_repo` to the fork's `owner/repo`
 and `core_ref` to the pull request's source branch.
+Set the optional `expected_wanaku_revision` input to check the exact Wanaku
+commit SHA reported by Core.
 
 The Saci container workflow builds on native AMD64 and ARM64 runners. Pull
 requests build and smoke-test the worker. Main builds publish architecture

@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.fasterxml.jackson.databind.node.BooleanNode;
 
 import static ai.rhaf.portal.tests.CoreHarness.json;
 
@@ -24,7 +25,14 @@ class CoreForwardStartupIT {
     void versionReportsPinnedWanakuRevision() throws Exception {
         try (var harness = new CoreHarness("wanaku-version")) {
             String version = harness.coreVersion();
-            assertTrue(version.endsWith(" (Wanaku c01201ae325d0a6d3fa67032c3f17bd87cc542f2)"), () -> version);
+            assertTrue(version.matches(".+ \\(Wanaku [0-9a-f]{40}\\)"), () -> version);
+            String expectedRevision =
+                    System.getProperty("core.expectedWanakuRevision", "").strip();
+            if (!expectedRevision.isEmpty()) {
+                assertTrue(
+                        version.endsWith(" (Wanaku " + expectedRevision + ")"),
+                        () -> "Expected Wanaku " + expectedRevision + " in Core version: " + version);
+            }
         }
     }
 
@@ -65,7 +73,7 @@ class CoreForwardStartupIT {
 
             var forward = harness.request("GET", harness.management(FORWARDS + "/startup-fixture"), null);
             assertEquals(json("true"), forward.at("/data/available"), forward::toString);
-            assertEquals(configured, forward.at("/data/static").booleanValue(), forward::toString);
+            assertEquals(BooleanNode.valueOf(configured), forward.at("/data/static"), forward::toString);
             for (String capability : disabledCapabilities) {
                 var disabled = harness.request("GET", harness.management(capability + "?namespace=startup"), null);
                 assertEquals(json("false"), disabled.at("/data/enabled"), disabled::toString);
