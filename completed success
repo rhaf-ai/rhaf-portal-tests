@@ -1,0 +1,4 @@
+orp-bot/rhaf-portal-tests full-integration-test.yml 4d89acee9867282c0573952acb885332324ca735 rhaf-ai/rhaf-portal-core main f86e398bd06a8372344499ed467d5e320dce3473 -f core_repo=rhaf-ai/rhaf-portal-core -f core_ref=main
+2026-12-04T09:43:10Z
+47309136229
+passed
