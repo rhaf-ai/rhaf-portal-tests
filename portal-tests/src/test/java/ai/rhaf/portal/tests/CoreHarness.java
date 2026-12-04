@@ -72,24 +72,6 @@ final class CoreHarness implements AutoCloseable {
                 .build();
     }
 
-    String coreVersion() throws IOException, InterruptedException {
-        RunningProcess version = launch(new ProcessBuilder(binary.toString(), "--version"), "core-version.log", false);
-        try {
-            if (!version.process.waitFor(15, TimeUnit.SECONDS)) {
-                throw new IOException("Core --version timed out. See " + version.log);
-            }
-            assertEquals(0, version.process.exitValue(), () -> "Core --version failed. See " + version.log);
-            return Files.readString(version.log).strip();
-        } finally {
-            if (version.process.isAlive()) {
-                version.process.destroyForcibly();
-                if (!version.process.waitFor(5, TimeUnit.SECONDS)) {
-                    throw new IOException("Core --version did not stop. See " + version.log);
-                }
-            }
-        }
-    }
-
     URI startFixture() throws IOException, InterruptedException {
         if (!Files.isRegularFile(FIXTURE_JAR)) {
             throw new IOException("Fixture JAR is missing. Run Maven from the reactor root: " + FIXTURE_JAR);

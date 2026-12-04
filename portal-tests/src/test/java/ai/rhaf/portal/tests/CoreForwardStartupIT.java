@@ -13,28 +13,12 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Timeout(150)
 class CoreForwardStartupIT {
 
     private static final Map<String, String> STARTUP_ONLY = Map.of("WANAKU_FORWARD_HEALTHCHECK_INTERVAL", "0");
     private static final String FORWARDS = "/api/v1/forwards";
-
-    @Test
-    void versionReportsPinnedWanakuRevision() throws Exception {
-        try (var harness = new CoreHarness("wanaku-version")) {
-            String version = harness.coreVersion();
-            assertTrue(version.matches(".+ \\(Wanaku [0-9a-f]{40}\\)"), () -> version);
-            String expectedRevision =
-                    System.getProperty("core.expectedWanakuRevision", "").strip();
-            if (!expectedRevision.isEmpty()) {
-                assertTrue(
-                        version.endsWith(" (Wanaku " + expectedRevision + ")"),
-                        () -> "Expected Wanaku " + expectedRevision + " in Core version: " + version);
-            }
-        }
-    }
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})

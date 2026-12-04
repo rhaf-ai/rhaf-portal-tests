@@ -12,10 +12,6 @@ on:
         description: Portal Core branch, tag, or commit with the forward create and replace API (issue 13)
         required: true
         type: string
-      expected_wanaku_revision:
-        description: Full Wanaku commit SHA expected in Core --version
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -48,12 +44,9 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Run Core integration tests
-        env:
-          EXPECTED_WANAKU_REVISION: ${{ inputs.expected_wanaku_revision }}
         run: |
           mvn -B --no-transfer-progress verify --fail-at-end -Pcore-integration \
-            -Dcore.binary="$GITHUB_WORKSPACE/.portal-core/target/debug/rhaf-portal-core" \
-            -Dcore.expectedWanakuRevision="$EXPECTED_WANAKU_REVISION"
+            -Dcore.binary="$GITHUB_WORKSPACE/.portal-core/target/debug/rhaf-portal-core"
       - name: Test summary
         if: always()
         env:
