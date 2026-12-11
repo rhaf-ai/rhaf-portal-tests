@@ -44,6 +44,7 @@ final class CoreHarness implements AutoCloseable {
     private final Path binary;
     private final Path evidence;
     private final Path config;
+    private final Path rhafConfig;
     private final HttpClient client;
     private final List<RunningProcess> fixtures = new ArrayList<>();
     private final AtomicInteger requestIds = new AtomicInteger();
@@ -66,6 +67,7 @@ final class CoreHarness implements AutoCloseable {
         Files.createDirectories(evidenceBase);
         evidence = Files.createTempDirectory(evidenceBase, scenario + "-");
         config = Files.writeString(evidence.resolve("wanaku.yaml"), "{}\n");
+        rhafConfig = Files.writeString(evidence.resolve("rhaf.yaml"), "{}\n");
         client = HttpClient.newBuilder()
                 .proxy(ProxySelector.of(null))
                 .connectTimeout(PROBE_TIMEOUT)
@@ -119,6 +121,8 @@ final class CoreHarness implements AutoCloseable {
                 evidence.resolve("data").toString(),
                 "--wanaku-config",
                 config.toString(),
+                "--rhaf-config",
+                rhafConfig.toString(),
                 "--shutdown-timeout-secs",
                 "1");
         core = launch(command, "core-" + ++coreStarts + ".log", false, environment);
@@ -133,14 +137,30 @@ final class CoreHarness implements AutoCloseable {
         return Files.readString(core.log);
     }
 
+    void configureCatalog(String yaml) throws IOException {
+        Files.writeString(rhafConfig, "catalog: {path: products.yaml}\n");
+        Files.writeString(evidence.resolve("products.yaml"), yaml);
+    }
+
+    void seedStoppedRegistry(JsonNode snapshot) throws IOException {
+        if (core != null) {
+            throw new IllegalStateException("Stop Core before seeding the registry");
+        }
+        Files.writeString(evidence.resolve("data/registry.json"), snapshot.toString());
+    }
+
     void restartCore() throws IOException, InterruptedException {
         restartCore(Map.of());
     }
 
     void restartCore(Map<String, String> environment) throws IOException, InterruptedException {
+        stopCore();
+        startCore(environment);
+    }
+
+    void stopCore() throws IOException, InterruptedException {
         core.stop();
         core = null;
-        startCore(environment);
     }
 
     URI management(String path) {
@@ -159,6 +179,10 @@ final class CoreHarness implements AutoCloseable {
         Files.writeString(evidence.resolve(fileName), body.toPrettyString() + "\n");
     }
 
+    Path evidencePath(String fileName) {
+        return evidence.resolve(fileName);
+    }
+
     JsonNode registrySnapshot() throws IOException {
         return json(Files.readString(evidence.resolve("data/registry.json")));
     }
@@ -169,7 +193,7 @@ final class CoreHarness implements AutoCloseable {
 
     JsonNode request(String method, URI uri, JsonNode body, int expectedStatus)
             throws IOException, InterruptedException {
-        return checkedBody(send(method, uri, body, false), expectedStatus);
+        return checkedBody(send(method, uri, body, false), expectedStatus, true);
     }
 
     void initialize(URI uri) throws IOException, InterruptedException {
@@ -184,7 +208,7 @@ final class CoreHarness implements AutoCloseable {
         assertEquals(MCP_VERSION, result.path("protocolVersion").asText(), result::toString);
         ObjectNode notification =
                 JSON.createObjectNode().put("jsonrpc", "2.0").put("method", "notifications/initialized");
-        checkedBody(send("POST", uri, notification, true), 202);
+        checkedBody(send("POST", uri, notification, true), 202, false);
     }
 
     Set<String> tools(URI uri) throws IOException, InterruptedException {
@@ -213,7 +237,7 @@ final class CoreHarness implements AutoCloseable {
         }
         HttpResponse<String> response = send("POST", uri, body, true);
         assertFalse(response.headers().firstValue("Mcp-Session-Id").isPresent(), "Core must serve stateless MCP");
-        JsonNode envelope = checkedBody(response, 200);
+        JsonNode envelope = checkedBody(response, 200, false);
         assertEquals(JSON.getNodeFactory().numberNode(id), envelope.get("id"), envelope::toString);
         assertFalse(envelope.has("error"), envelope::toString);
         JsonNode result = envelope.path("result");
@@ -238,9 +262,21 @@ final class CoreHarness implements AutoCloseable {
         return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    private static JsonNode checkedBody(HttpResponse<String> response, int expectedStatus) throws IOException {
+    private static JsonNode checkedBody(HttpResponse<String> response, int expectedStatus, boolean requireJson)
+            throws IOException {
         String body = response.body();
         assertEquals(expectedStatus, response.statusCode(), () -> response.uri() + ": " + body);
+        if (requireJson) {
+            List<String> contentTypes = response.headers().allValues("Content-Type");
+            assertTrue(
+                    contentTypes.size() == 1
+                            && "application/json"
+                                    .equalsIgnoreCase(contentTypes
+                                            .getFirst()
+                                            .split(";", 2)[0]
+                                            .trim()),
+                    () -> response.uri() + " expected application/json Content-Type, got " + contentTypes);
+        }
         return body.isBlank() ? NullNode.getInstance() : json(body);
     }
 
