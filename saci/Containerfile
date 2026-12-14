@@ -1,7 +1,7 @@
 # Build from the repository root:
 # podman build -f saci/Containerfile -t localhost/rhaf-portal-saci-worker:latest .
 ARG SACI_IMAGE=quay.io/orpiske/saci-worker:latest
-FROM docker.io/library/golang:1.27.4 AS ols-builder
+FROM docker.io/library/golang:1.27.5 AS ols-builder
 ARG OC_OLS_VERSION=v0.0.0-20261203191050-875807a22b1e
 RUN CGO_ENABLED=0 GOBIN=/out go install github.com/openshift/lightspeed-operator/cmd/oc-ols@${OC_OLS_VERSION}
 ARG OC_VERSION=4.20.0
