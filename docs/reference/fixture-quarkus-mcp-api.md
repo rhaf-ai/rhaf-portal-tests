@@ -124,6 +124,39 @@ observations and the count.
 | State | In memory. A new container starts clean. |
 | Published image | `quay.io/rhaf-ai/rhaf-portal-tests-fixture-quarkus-mcp-server` |
 
+## Make targets
+
+From the repository root, run `make -C fixtures/fixture-quarkus-mcp-server <target>`.
+Image builds package the Quarkus application with Maven and build the image
+with Podman.
+
+| Target | Result |
+| --- | --- |
+| `image-local` (default) | Build and tag the local image. |
+| `image-minikube` | Build and load the image into the selected Minikube profile. |
+| `deploy-minikube` | Deploy an image that is already in Minikube. The pod uses `imagePullPolicy: Never`. |
+| `dev-minikube` | Build, load and deploy the image. |
+| `image-openshift` | Build and push the image to the integrated OpenShift registry. |
+| `deploy-openshift` | Deploy an image from the integrated registry in the current OpenShift project. |
+| `dev-openshift-local` | Build, push and deploy the image. |
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `LOCAL_IMAGE` | `localhost/rhaf-test-mcp-server:local` | Local build tag and Minikube deployment image. |
+| `MINIKUBE_PROFILE` | `minikube` | Minikube profile and its kubeconfig context. |
+| `INGRESS_HOST` | Empty | Override the generated ingress host. Minikube uses `quarkus-mcp-server.<ip>.nip.io`. OpenShift uses `quarkus-mcp-server-<project>.<apps-domain>`. |
+| `FIXTURE_AUTH_TOKEN` | `fixture-foobar` | Override the Helm value `fixtureAuthToken` for cluster deploys. An empty value disables bearer authentication. |
+| `OPENSHIFT_REGISTRY` | Empty | Override the external registry host used for the push. The default comes from the registry's `default-route`. |
+| `OPENSHIFT_IMAGE_TAG` | `dev` | Tag to push and deploy in the current OpenShift project. |
+| `OPENSHIFT_TLS_VERIFY` | `auto` | Registry TLS checks for Podman login and push. Also accepts `true` and `false`. With `auto`, only hosts under `*.apps-crc.testing` skip verification. |
+
+Both platforms use the `quarkus-mcp-server` Helm release. The chart runs one
+replica, checks readiness at `/health` and serves port 8181 through a ClusterIP
+Service. The Make deploy targets enable HTTPS ingress with the controller's
+default certificate. The printed host serves `/mcp`, `/health` and `/control`.
+Use synthetic tokens on a trusted test cluster. The chart passes
+`fixtureAuthToken` to the container as `FIXTURE_AUTH_TOKEN`.
+
 ## How tests use it
 
 - The fixture's own tests (`FixtureProtocolTest`, `FixtureAuthenticationTest`)

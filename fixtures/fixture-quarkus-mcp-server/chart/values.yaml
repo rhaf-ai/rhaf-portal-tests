@@ -1,0 +1,9 @@
+image: quay.io/rhaf-ai/rhaf-portal-tests-fixture-quarkus-mcp-server:latest
+imagePullPolicy: Always
+
+fixtureAuthToken: "fixture-foobar"
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""

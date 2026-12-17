@@ -1,0 +1,5 @@
+apiVersion: v2
+name: quarkus-mcp-server
+description: Controlled HTTP MCP fixture for RHAF Portal tests
+type: application
+version: 0.1.0

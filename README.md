@@ -21,7 +21,7 @@ New here? Do the [10-minute tutorial](docs/getting-started.md).
 
 | I want to… | Read |
 | --- | --- |
-| Run the Quarkus MCP fixture | [Start the Quarkus MCP fixture](docs/guides/start-the-quarkus-fixture.md) |
+| Run the Quarkus MCP fixture locally or deploy it to Minikube or OpenShift | [Start the Quarkus MCP fixture](docs/guides/start-the-quarkus-fixture.md) |
 | Run the Camel Jolokia fixture | [Start the Camel Jolokia fixture](docs/guides/start-the-camel-jolokia-fixture.md) |
 | Register a fixture with Portal Core | [Try a fixture with Portal](docs/guides/try-a-fixture-with-portal.md) |
 | Deploy the Camel fixture to Minikube | [Deploy to Minikube](docs/guides/deploy-camel-fixture-to-minikube.md) |
@@ -51,7 +51,7 @@ New here? Do the [10-minute tutorial](docs/getting-started.md).
 | See how the parts fit together | [Architecture](docs/explanation/architecture.md) |
 | Look up a term | [Glossary](docs/explanation/glossary.md) |
 | Know why fixtures record calls | [Why fixtures keep their own records](docs/explanation/why-fixtures-and-observations.md) |
-| Look up Quarkus fixture endpoints and settings | [Quarkus MCP fixture reference](docs/reference/fixture-quarkus-mcp-api.md) |
+| Look up Quarkus fixture endpoints, settings and Make targets | [Quarkus MCP fixture reference](docs/reference/fixture-quarkus-mcp-api.md) |
 | Look up Camel fixture settings and Helm values | [Camel Jolokia fixture reference](docs/reference/fixture-camel-jolokia.md) |
 | Look up Maven profiles and properties | [Maven profiles and properties](docs/reference/maven-profiles-and-properties.md) |
 | Look up `make` targets | [Make targets](docs/reference/make-targets.md) |
