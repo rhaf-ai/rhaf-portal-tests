@@ -14,7 +14,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
 
-        <camel.version>4.22.3</camel.version>
+        <camel.version>4.24.0</camel.version>
         <jolokia-mcp.version>0.6.2</jolokia-mcp.version>
     </properties>
 
